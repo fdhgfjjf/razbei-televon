@@ -1,0 +1,21 @@
+name: build
+on:
+  workflow_dispatch:
+  push:
+permissions:
+  contents: write
+jobs:
+  exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: tar -xf project.zip
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install
+        working-directory: windows
+      - run: npx electron-builder --win --publish never
+        working-directory: windows
+      - run: gh release create "v${{ github.run_number }}" windows/dist/RazbeyTelefon.exe --title "Разбей телефон" --notes "Версия для ПК"
+        env:
+          GH_TOKEN: ${{ github.token }}
