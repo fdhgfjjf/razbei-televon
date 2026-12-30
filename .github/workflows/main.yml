@@ -1,0 +1,30 @@
+name: build
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o project.zip
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - run: gradle -p android assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: android/app/build/outputs/apk/debug/app-debug.apk }
+  exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: tar -xf project.zip
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install
+        working-directory: windows
+      - run: npx electron-builder --win --publish never
+        working-directory: windows
+      - uses: actions/upload-artifact@v4
+        with: { name: exe, path: windows/dist/RazbeyTelefon.exe }
